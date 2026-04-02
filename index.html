@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>미니 타겟 게임</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="container">
+    <h1 class="title">🎯 미니 타겟 게임</h1>
+
+    <div class="info-bar">
+      <div class="info-box">
+        <span class="label">점수</span>
+        <span class="value" id="score">0</span>
+      </div>
+      <div class="info-box timer-box">
+        <span class="label">남은 시간</span>
+        <span class="value" id="timer">10</span>
+      </div>
+    </div>
+
+    <div class="game-area" id="gameArea">
+      <div class="overlay" id="overlay">
+        <div class="overlay-content">
+          <p class="overlay-msg" id="overlayMsg">공을 클릭해서 점수를 올리세요!</p>
+          <p class="overlay-sub" id="overlaySub">10초 안에 최대한 많이 클릭하세요 🖱️</p>
+          <button class="start-btn" id="startBtn" onclick="startGame()">게임 시작</button>
+        </div>
+      </div>
+      <div class="ball" id="ball"></div>
+    </div>
+
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <script>
+    let score = 0;
+    let timeLeft = 10;
+    let timerInterval = null;
+    let isRunning = false;
+
+    const ball = document.getElementById('ball');
+    const scoreEl = document.getElementById('score');
+    const timerEl = document.getElementById('timer');
+    const overlay = document.getElementById('overlay');
+    const overlayMsg = document.getElementById('overlayMsg');
+    const overlaySub = document.getElementById('overlaySub');
+    const startBtn = document.getElementById('startBtn');
+    const hint = document.getElementById('hint');
+    const gameArea = document.getElementById('gameArea');
+
+    function getRandomPosition() {
+      const areaRect = gameArea.getBoundingClientRect();
+      const ballSize = 64;
+      const padding = 10;
+      const maxX = areaRect.width - ballSize - padding * 2;
+      const maxY = areaRect.height - ballSize - padding * 2;
+      const x = Math.floor(Math.random() * maxX) + padding;
+      const y = Math.floor(Math.random() * maxY) + padding;
+      return { x, y };
+    }
+
+    function moveBall() {
+      const pos = getRandomPosition();
+      ball.style.left = pos.x + 'px';
+      ball.style.top = pos.y + 'px';
+      ball.style.opacity = '1';
+      ball.style.transform = 'scale(1)';
+    }
+
+    function startGame() {
+      score = 0;
+      timeLeft = 10;
+      isRunning = true;
+      scoreEl.textContent = score;
+      timerEl.textContent = timeLeft;
+      timerEl.classList.remove('urgent');
+      hint.textContent = '';
+      overlay.style.display = 'none';
+      ball.style.display = 'block';
+      moveBall();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 3) {
+          timerEl.classList.add('urgent');
+        }
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      ball.style.display = 'none';
+
+      overlayMsg.textContent = `게임 종료! 최종 점수: ${score}점 🎉`;
+      overlaySub.textContent = score >= 10 ? '대단해요! 다시 도전해볼까요?' : '한 번 더 해볼까요?';
+      startBtn.textContent = '다시 시작';
+      overlay.style.display = 'flex';
+    }
+
+    ball.addEventListener('click', () => {
+      if (!isRunning) return;
+      score++;
+      scoreEl.textContent = score;
+
+      ball.style.transform = 'scale(0.7)';
+      ball.style.opacity = '0.4';
+      setTimeout(() => {
+        moveBall();
+      }, 150);
+
+      showFloating();
+    });
+
+    function showFloating() {
+      const float = document.createElement('div');
+      float.className = 'float-score';
+      float.textContent = '+1';
+      const pos = getRandomPosition();
+      float.style.left = (pos.x + 20) + 'px';
+      float.style.top = (pos.y) + 'px';
+      gameArea.appendChild(float);
+      setTimeout(() => float.remove(), 700);
+    }
+  </script>
+
+</body>
+</html>
